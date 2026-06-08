@@ -15,10 +15,12 @@ try {
     if(user) return response.status(400).json({msg:`el usuario ${email} ya exite en la base de datos`}); //Si encuentra un usuario (if(user) es verdadero), 
     // detiene la ejecución y responde con un error 400 (Bad Request) avisando que el correo ya está registrado.
 
+    const hashPassword = await bcryt.hash(password, 10);
+
     user = new User({
         nombre: nombre,
         email: email,
-        password: password
+        password: hashPassword
 
     });
 
@@ -35,8 +37,27 @@ try {
 }
 };
 
+const login = async(request, response) => {
+    try {
+        const {email, password} = request.body;
+        const user = await User .findOne({email});
+        if(!user) return response.status(400).json({msg: 'usuario no existe'});
+
+        const passwordsCoinciden = await bcryt.compare(password, user.password);
+        if(!passwordsCoinciden) return response.status(400).json({msg: 'contraseña incorrecta'});
+
+        response.json({
+            msg: 'iniciaste sesion'
+        })
+    }catch(error) {
+        return response.status(500).json({ error: error.message});
+    }
+
+}
+
 module.exports = {
-    registrar
+    registrar,
+    login
 }
 
 
