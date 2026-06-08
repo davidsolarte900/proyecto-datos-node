@@ -9,7 +9,7 @@ app.use(express.json()); //Permite que tu servidor entienda y procese datos que 
 connectDB(); //Ejecuta la función que importaste en la línea 4 para establecer la conexión con la base de datos.
 
 
-app.use('/api/auth', auth);
+app.use('/api/auth', auth); // sirve para conectar y activar las rutas de autenticación en tu servidor.Aquí tienes el desglose exacto de lo que hace cada parte:app.use(...): Es una función de Express que registra un "middleware" o un grupo de rutas en la aplicación para que el servidor las reconozca.'/api/auth': Es el prefijo global o la ruta base. Significa que cualquier petición que haga un usuario tendrá que empezar obligatoriamente con esa dirección en la URL.auth: Es el enrutador que importaste en la línea 5 (auth.routes.js).
 
 const PORT = process.env.PORT;//Guarda en una variable el número de puerto que definiste dentro de tu archivo .env.
 app.listen(PORT, () => { //Pone al servidor a escuchar activamente peticiones en el puerto asignado.

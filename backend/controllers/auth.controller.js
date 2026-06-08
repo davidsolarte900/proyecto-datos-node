@@ -5,17 +5,22 @@ const User = require(`../models/User`);// Importa el modelo de usuario que cream
 const bcryt = require(`bcrypt`);//Importa la librería para encriptar contraseñas (aunque no la estás usando todavía en este fragmento)
 
 const registrar = async(request, response) => { //Define la función asíncrona que recibirá la petición (request) del cliente y enviará la respuesta (response).
-
-
     //Extracción de datos:Extraes el nombre, email y password que el cliente envía desde el formulario de registro (request.body).
 try {
     const nombre = request.body.nombre;
     const email = request.body.email;
     const password = request.body.password;
 
-    let user = await User.findOne({email: email});// Busca en la base de datos si ya existe alguien registrado con ese correo.
+    let user =  await User.findOne({email: email});// Busca en la base de datos si ya existe alguien registrado con ese correo.
     if(user) return response.status(400).json({msg:`el usuario ${email} ya exite en la base de datos`}); //Si encuentra un usuario (if(user) es verdadero), 
     // detiene la ejecución y responde con un error 400 (Bad Request) avisando que el correo ya está registrado.
+
+    user = new User({
+        nombre: nombre,
+        email: email,
+        password: password
+
+    });
 
     await user.save(); //alerta error:await user.save();: Esto te va a dar un error en la aplicación. La variable user en este punto es null
     //  (porque si hubiera tenido datos, el return de la línea 12 habría cortado la ejecución). No puedes guardar algo que es null. Tampoco estás encriptando la contraseña ni creando la instancia del usuario.Cómo corregirlo: Antes de guardar, debes crear el nuevo usuario con los datos recibidos.
@@ -25,6 +30,7 @@ try {
     
     });
 } catch(error){
+
     return response.status(500).json({error: error.message}) //Si el servidor falla internamente por cualquier motivo, responde con un código de estado 500 (Server Error) y el mensaje del fallo.
 }
 };
