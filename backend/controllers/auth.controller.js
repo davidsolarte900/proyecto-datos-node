@@ -3,6 +3,7 @@
 
 const User = require(`../models/User`);// Importa el modelo de usuario que creamos en el paso anterior para interactuar con la base de datos.
 const bcryt = require(`bcrypt`);//Importa la librería para encriptar contraseñas (aunque no la estás usando todavía en este fragmento)
+const jwt = require('jsonwebtoken') 
 
 const registrar = async(request, response) => { //Define la función asíncrona que recibirá la petición (request) del cliente y enviará la respuesta (response).
     //Extracción de datos:Extraes el nombre, email y password que el cliente envía desde el formulario de registro (request.body).
@@ -45,9 +46,15 @@ const login = async(request, response) => {
 
         const passwordsCoinciden = await bcryt.compare(password, user.password);
         if(!passwordsCoinciden) return response.status(400).json({msg: 'contraseña incorrecta'});
+        
+        const token = jwt.sign(
+            {id:user._id},
+            process.env.JWT_SECRET,
+            {expiresIn: '1h'}
+        )
 
         response.json({
-            msg: 'iniciaste sesion'
+            token
         })
     }catch(error) {
         return response.status(500).json({ error: error.message});
